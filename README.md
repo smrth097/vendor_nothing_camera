@@ -1,4 +1,63 @@
-# Nothing Camera for Nothing Phone (3a)
+# Nothing Camera for Nothing Phone (4a)
+
+This checkout adapts [Fuzail Mansuri's camera port at eb66088b](https://github.com/fuzailmansuri/vendor_nothing_camera/tree/eb66088bbbe8ef83fe507de68f05b6846932ca5f)
+for Frogger. Device integration follows the [seventeen-yaap camera changes](https://github.com/fuzailmansuri/android_device_nothing_asteroids/commit/71e4ff33cc5cdf37e925688d65f018e922ae7cb0),
+with the EXIF model and SDK 36 app-policy requirements checked against
+[crDroid's Frogger integration](https://github.com/crdroidandroid/android_device_nothing_frogger/commit/66cfcce3751cc438ddfabccd0e2154e41cc44aed).
+
+The build-time APK fixup selects the existing **Frogger** product and feature
+maps, retains the dehaze engine, and restores stock's DEX 039 headers after
+apktool rebuilt them as 035. ART rejects the APK's private interface methods
+under DEX 035; normal build-time dexpreopt remains enabled. Other bytecode and
+native libraries remain intact. The device's `nothing-fwk` supplies the reflected
+feature constants and reads Frogger's existing vendor/SKU feature masks.
+
+The Soong namespace imports `vendor/nothing/frogger`. Its QNN stub and 104
+existing photo filters are marked `EXTRACT_ONLY` here so each installed file
+and module has one owner. The camera package installs the lazy `media.offline`
+service through `nothing-camera.mk`; generated vendor files can be regenerated
+without losing the service.
+
+Include `BoardConfigCamera.mk` after `hardware/nothing/config.mk` so the camera
+package setting overrides the common hardware default.
+
+Frogger's post-processing clients use Nothing's extended HIDL interface under
+`vendor.qti.hardware.camera.postproc@1.0-nothing.so`. Comparison with the local
+Frogger C5.0-261023-2145 dump confirms that renaming its stock interface and
+fixing the SONAME reproduces the blob obtained from the
+[reference vendor snapshot](https://github.com/fuzailmansuri/proprietary_vendor_nothing_asteroids/tree/e2e71b4a0b719d502d14af1dd8cb043980f02487).
+Its exports cover all 32 interface symbols imported by Frogger's two clients.
+Its SHA-256 is `8f291c7c27c2ad1e56cb93d565a596f96d59f59b44121c98cf635a6753f342da`.
+The Asteroids portrait instruction patch does not match Frogger's library and
+is omitted from the Frogger extractor.
+
+The ten camera/zoom libraries omitted from the Frogger device blob list are
+restored from [bun1a-dev's pinned Frogger vendor snapshot](https://gitlab.com/crdroidandroid/proprietary_vendor_nothing_frogger/-/commit/57c590fa8b4c140c8f1c6c6a3c4c1bd6a8f8095f).
+Their byte counts and SHA-256 values match the source blobs/LFS objects. They
+belong to `vendor/nothing/frogger`; its eight large camera libraries use Git
+LFS. The camera policy labels the public libraries for loading in the app.
+All ten also match Frogger's C5.0-261023-2145 dump byte for byte.
+
+The extraction list maps Frogger's `Ndotfont` and `SansCJKfont` source directories
+to the capitalized paths used by this port, with lowercase aliases for Frogger's
+watermark node. Its Arabic watermark font is included from the same dump.
+The newer APK, decision JNI, algorithm HAL and six filter files are pinned to
+the upstream camera drop;
+normal extraction preserves them from this checkout when using the older
+Frogger dump. Refresh those pins together when updating the camera release.
+The camera cleanup override accepts the current extract-utils firmware argument
+and removes only extracted files, preserving the camera repository's sources.
+
+Run `python3 -m unittest -v test_patch_ntcamera` from `app/` to check the two
+profile patches, checksums, input validation and APK contents. A device test
+with SELinux enforcing is still needed for capture, lenses, video and glyph
+lighting.
+
+The description below records the upstream Asteroids implementation used as
+the reference. The optional BoardConfig and product includes also apply to
+this Frogger checkout.
+
+## Upstream Asteroids reference
 
 **Assisted by LLM**
 
@@ -68,7 +127,7 @@ blobs that belong to the device.
 
 | Path | |
 |---|---|
-| `NTCamera.apk` | stored with Git LFS (`git lfs pull` after cloning). Built from `app/Android.bp` (symlinked APK) with build-time dexpreopt disabled. See `patches/NTCamera.md` for its bytecode changes. |
+| `NTCamera.apk` | stored with Git LFS (`git lfs pull` after cloning). Built from `app/Android.bp` (symlinked APK) with DEX 039 headers restored and build-time dexpreopt enabled. See `patches/NTCamera.md` for its bytecode changes. |
 | `libcameradecision.so` | camera decision native library required by NTCamera on launch |
 | `libofflineproc_jni` | NTCamera's JNI for `media.offline` |
 | `offlineproc/` | `libofflineproc_shim`: `IOfflineProcService`/`IOfflineProcClient` (AIDL reconstructed from Nothing's `libcamera_client`, same transaction codes and vtables) plus `OfflineParameters` and `OfflineProcClient` with Nothing's object layout. `ntcam_offlineproc`: lazy `media.offline` service. |

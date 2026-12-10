@@ -7,6 +7,12 @@
 /vendor/lib/rfsa/adsp/libQnnHtpV73\.so                              u:object_r:same_process_hal_file:s0
 /vendor/lib/rfsa/adsp/libQnnHtpV73Skel\.so                          u:object_r:same_process_hal_file:s0
 /vendor/lib64/libcameradecision\.so                                 u:object_r:same_process_hal_file:s0
+/vendor/lib64/libaipasserbysegmentation\.arcsoft\.so                u:object_r:same_process_hal_file:s0
+/vendor/lib64/libaiphotoeraser\.arcsoft\.so                         u:object_r:same_process_hal_file:s0
+/vendor/lib64/libflare_reduction\.arcsoft\.so                      u:object_r:same_process_hal_file:s0
+/vendor/lib64/libfusioninterpolation\.arcsoft\.so                  u:object_r:same_process_hal_file:s0
+/vendor/lib64/liblivephotosr\.arcsoft\.so                          u:object_r:same_process_hal_file:s0
+/vendor/lib64/libscenesegmentation\.arcsoft\.so                    u:object_r:same_process_hal_file:s0
 /vendor/lib64/vendor\.noth\.hardware\.camera-V1-ndk\.so             u:object_r:same_process_hal_file:s0
 /vendor/lib/rfsa/adsp/libarc_htp_driver_skel\.so                    u:object_r:same_process_hal_file:s0
 /vendor/lib64/libarc\.ion\.so                                       u:object_r:same_process_hal_file:s0

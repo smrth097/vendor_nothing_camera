@@ -42,7 +42,7 @@ module = ExtractUtilsCameraModule(
     blob_fixups=blob_fixups,
     lib_fixups=lib_fixups,
     namespace_imports=[
-        'vendor/nothing/asteroids',
+        'vendor/nothing/frogger',
     ],
 )
 

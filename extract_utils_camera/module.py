@@ -28,7 +28,7 @@ class ExtractUtilsCameraModule(ExtractUtilsModule):
             namespace_imports=namespace_imports,
         )
 
-    def cleanup(self):
+    def cleanup(self, skip_firmware: bool = False):
         for proprietary_file in self.proprietary_files:
             vendor_path = self.proprietary_file_vendor_path(proprietary_file)
             remove_dir_contents(vendor_path)

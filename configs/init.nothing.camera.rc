@@ -1,11 +1,3 @@
-# NTCamera's EXIF writer (com.ape.utils.exif.ExifInterface) and watermark read
-# ro.product.brand_device_name with an empty default, which breaks saving the
-# capture. Nothing OS sets it per variant; derive it from the bootloader pbid.
-# ro.boot.pbid is set from the bootconfig in PropertyInit(), before init parses
-# the rc files, so a bare "on property:" trigger never fires. Gate on an event
-# instead, like init.asteroids.hw.rc does.
-on fs && property:ro.boot.pbid=Pro
-    setprop ro.product.brand_device_name "Nothing Phone (3a) Pro"
-
-on fs && property:ro.boot.pbid=Base
-    setprop ro.product.brand_device_name "Nothing Phone (3a)"
+# NTCamera needs this model name for EXIF and watermark output.
+on fs
+    setprop ro.product.brand_device_name "Nothing Phone (4a)"

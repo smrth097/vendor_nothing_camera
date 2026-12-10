@@ -4,7 +4,7 @@
 
 soong_namespace {
     imports: [
-        "vendor/nothing/asteroids",
+        "vendor/nothing/frogger",
     ],
 }
 
@@ -25,31 +25,6 @@ cc_prebuilt_library_shared {
                 "libc",
                 "libm",
                 "libdl",
-            ],
-        },
-    },
-    compile_multilib: "64",
-    prefer: true,
-    soc_specific: true,
-}
-
-cc_prebuilt_library_shared {
-    name: "libQnnHtpV73Stub",
-    owner: "nothing",
-    strip: {
-        none: true,
-    },
-    target: {
-        android_arm64: {
-            srcs: [
-                "proprietary/vendor/lib64/libQnnHtpV73Stub.so",
-            ],
-            shared_libs: [
-                "libc",
-                "libm",
-                "libdl",
-                "libcdsprpc",
-                "liblog",
             ],
         },
     },
@@ -172,6 +147,7 @@ cc_prebuilt_library_shared {
                 "proprietary/system_ext/lib64/libofflineproc_jni.so",
             ],
             shared_libs: [
+                "libcamera_identity_shim_system_ext",
                 "libandroid_runtime",
                 "libutils",
                 "libbinder",
@@ -236,4 +212,18 @@ cc_prebuilt_binary {
     prefer: true,
     relative_install_path: "hw",
     soc_specific: true,
+}
+
+install_symlink {
+    name: "vendor_etc_camera_Ndotfont_Ndot-55_otf",
+    soc_specific: true,
+    installed_location: "etc/camera/Ndotfont/Ndot-55.otf",
+    symlink_target: "/vendor/etc/camera/NdotFont/Ndot-55.otf",
+}
+
+install_symlink {
+    name: "vendor_etc_camera_SansCJKfont_NotoSansCJK_ttc",
+    soc_specific: true,
+    installed_location: "etc/camera/SansCJKfont/NotoSansCJK.ttc",
+    symlink_target: "/vendor/etc/camera/SansCJKFont/NotoSansCJK.ttc",
 }

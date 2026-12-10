@@ -36,9 +36,9 @@ extraction patch it is `5d3a69b33738e9aab66f8c5bb42e3dfec8952723`. Both appear i
 repository's bundled apktool; refreshing a patch/tool requires verifying and
 updating the result hash too.
 
-## Asteroids profile selection
+## Profile selection and ART verification
 
-The optional Asteroids genrule runs `app/patch_ntcamera.py` after extraction.
+The build genrule runs `app/patch_ntcamera.py` after extraction.
 It changes two property-reader instructions in `classes5.dex`:
 
 - `ProductConfig.<clinit>` uses the existing `"Asteroids"` string for device
@@ -49,15 +49,25 @@ It changes two property-reader instructions in `classes5.dex`:
 The SKU still comes from `NTF_ASTEROIDS_PLUS` and the device's feature masks.
 The fixup neither replaces `ro.product.device` globally nor changes those masks.
 It checks the exact input DEX hash and both original instructions, updates the
-DEX checksum/signature, and rejects an unknown APK revision. Other APK members
-are copied unchanged except obsolete signing metadata and the retained dehaze
-engine described below; normal platform signing remains owned by
+DEX checksum/signature, and rejects an unknown APK revision. Apart from DEX
+version restoration, other APK members are copied unchanged except obsolete
+signing metadata and the retained dehaze engine described below; normal platform signing remains owned by
 `android_app_import`.
+
+The Frogger genrule selects the existing `Frogger` string at the same two
+property readers. Both profiles also restore all eight DEX headers from 035
+to stock's 039. Apktool's reconstruction lowered the format version without
+removing private interface methods; ART's debug verifier rejected eleven
+methods in Compose and Coil under 035. The header restoration changes no
+instructions, and the DEX checksum/signature exclude the version bytes.
+Build-time dexpreopt stays enabled to validate the result with ART.
 
 Input `classes5.dex` SHA256:
 `4f4ef741ef88751b9eadc56cffbab1b0b772d8903d9b3d87931c5e9cd6e98310`.
-Profile-fixed SHA256:
-`0c7429603a2f336e30e9ad766a6f9c5b8389a4913c2973772bd2395f520d131b`.
+Asteroids output SHA256:
+`bbb32e6c084307656e0fea45ac3dc31677abae8641388f0d75d82f4c11a53a4c`.
+Frogger output SHA256:
+`837be0d29bc1864aabdf5ca0228b206f6cecadaa82d9d6b9353750be4dbcce1d`.
 Offsets and instruction bytes live in `app/patch_ntcamera.py` and must be
 relocated from the actual methods for the next APK release.
 
@@ -67,10 +77,11 @@ Run the host checks without starting a ROM build:
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s app -p 'test_patch_ntcamera.py' -v
 ```
 
-The five tests cover limited byte changes and valid DEX checksums, idempotence,
-rejection of changed/truncated bytecode, preservation of the other seven DEX
-files/native libraries/resources/manifest, exact dehaze-engine insertion without
-duplicates, rejection of an unknown engine before writing, and refusal to
+The eight tests cover both profiles, limited byte changes and valid DEX checksums,
+DEX version restoration, idempotence, rejection of changed/truncated bytecode,
+preservation of other DEX instructions/native libraries/resources/manifest,
+exact dehaze-engine insertion without duplicates, rejection of an unknown engine
+before writing, and refusal to
 overwrite either input.
 Production extraction also verified both APK hashes and assembled the changed
 bytecode. These checks do not run ART verification or any camera mode.

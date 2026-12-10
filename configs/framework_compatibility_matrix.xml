@@ -3,8 +3,9 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <compatibility-matrix version="2.0" type="framework">
-    <hal format="aidl" optional="true">
+    <hal format="aidl">
         <name>vendor.noth.hardware.camera</name>
+        <version>1</version>
         <interface>
             <name>INtCamService</name>
             <instance>default</instance>

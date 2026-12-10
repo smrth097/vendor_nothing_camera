@@ -13,18 +13,21 @@ soong_config_module_type {
     name: "ntcamera_device_genrule",
     module_type: "genrule",
     config_namespace: "nothing_camera",
-    bool_variables: ["asteroids"],
+    bool_variables: ["frogger"],
     properties: ["cmd"],
 }
 
 ntcamera_device_genrule {
     name: "NTCameraDeviceApk",
-    srcs: ["NTCamera.apk", "libarcsoft_dehaze.so"],
+    srcs: [
+        "NTCamera.apk",
+        "libarcsoft_dehaze.so",
+    ],
     tools: ["ntcamera-device-fixup"],
     out: ["NTCamera-patched.apk"],
     soong_config_variables: {
-        asteroids: {
-            cmd: "$(location ntcamera-device-fixup) $(location NTCamera.apk) $(out) $(location libarcsoft_dehaze.so)",
+        frogger: {
+            cmd: "$(location ntcamera-device-fixup) $(location NTCamera.apk) $(out) $(location libarcsoft_dehaze.so) --device Frogger",
             conditions_default: {
                 cmd: "cp $(location NTCamera.apk) $(out)",
             },
