@@ -62,12 +62,23 @@ methods in Compose and Coil under 035. The header restoration changes no
 instructions, and the DEX checksum/signature exclude the version bytes.
 Build-time dexpreopt stays enabled to validate the result with ART.
 
+TEMP (Frogger only): the Frogger genrule also changes one register nibble
+in `ConfigMapFrogger.<clinit>` so `FEATURE_VIDEO_STABILIZATION_ALWAYS_ON`
+stores `false` instead of stock's `true`. In the 2026-12-10 device log the
+Morpho EIS wrapper failed on every front-camera frame
+(`fillSensorData() no OIS data!`, `hme_dsp_process` error) while video
+recording failed or hung, so always-on stabilization is disabled until the
+EIS sensor-data feed works on this stack. This affects only the Frogger
+profile; the Asteroids output is unchanged. Remove the nibble patch when
+EIS is fixed.
+
 Input `classes5.dex` SHA256:
 `4f4ef741ef88751b9eadc56cffbab1b0b772d8903d9b3d87931c5e9cd6e98310`.
 Asteroids output SHA256:
 `bbb32e6c084307656e0fea45ac3dc31677abae8641388f0d75d82f4c11a53a4c`.
 Frogger output SHA256:
-`837be0d29bc1864aabdf5ca0228b206f6cecadaa82d9d6b9353750be4dbcce1d`.
+`6c757b44109d75c9dd6b2f7671f3c3634b6333014fbe8cfe853f45e1255a77a4`
+(includes the TEMP always-on stabilization change above).
 Offsets and instruction bytes live in `app/patch_ntcamera.py` and must be
 relocated from the actual methods for the next APK release.
 
@@ -77,7 +88,7 @@ Run the host checks without starting a ROM build:
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s app -p 'test_patch_ntcamera.py' -v
 ```
 
-The eight tests cover both profiles, limited byte changes and valid DEX checksums,
+The nine tests cover both profiles, limited byte changes and valid DEX checksums,
 DEX version restoration, idempotence, rejection of changed/truncated bytecode,
 preservation of other DEX instructions/native libraries/resources/manifest,
 exact dehaze-engine insertion without duplicates, rejection of an unknown engine

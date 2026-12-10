@@ -54,6 +54,29 @@ class CameraProfilePatchTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             patch.patch_dex(result, "Asteroids")
 
+    def test_frogger_temp_disables_always_on_stabilization(self):
+        # TEMP: only the Frogger profile flips the value register of the
+        # FEATURE_VIDEO_STABILIZATION_ALWAYS_ON HashMap.put from v2 ("true")
+        # to v3 ("false"); every other byte must match the string patches.
+        result = patch.patch_dex(self.dex, "Frogger")
+        self.assertEqual(
+            self.dex[patch.EIS_PATCH_OFFSET:patch.EIS_PATCH_OFFSET + 6],
+            patch.EIS_PATCH_ORIGINAL)
+        self.assertEqual(
+            result[patch.EIS_PATCH_OFFSET:patch.EIS_PATCH_OFFSET + 6],
+            patch.EIS_PATCH_REPLACEMENT)
+        allowed = set(range(4, 32))
+        allowed.update(range(patch.PATCH_OFFSET, patch.PATCH_OFFSET + 8))
+        allowed.update(range(patch.FEATURE_OFFSET, patch.FEATURE_OFFSET + 8))
+        allowed.add(patch.EIS_PATCH_OFFSET + 5)
+        changed = {i for i, (old, new) in enumerate(zip(self.dex, result)) if old != new}
+        self.assertTrue(changed <= allowed)
+        self.assertIn(patch.EIS_PATCH_OFFSET + 5, changed)
+        asteroids = patch.patch_dex(self.dex)
+        self.assertEqual(
+            asteroids[patch.EIS_PATCH_OFFSET:patch.EIS_PATCH_OFFSET + 6],
+            patch.EIS_PATCH_ORIGINAL)
+
     def test_frogger_apk_contains_profile_and_dehaze_engine(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "camera.apk"

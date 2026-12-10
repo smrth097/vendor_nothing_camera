@@ -22,12 +22,23 @@ REPLACEMENT = bytes.fromhex("1a07971b00000000")
 FEATURE_OFFSET = 5690478
 FEATURE_ORIGINAL = bytes.fromhex("7120a86432000c02")
 FEATURE_REPLACEMENT = bytes.fromhex("1a02971b00000000")
+# TEMP (Frogger only): ConfigMapFrogger.<clinit> HashMap.put for
+# FEATURE_VIDEO_STABILIZATION_ALWAYS_ON. The regs halfword 0x0210 selects
+# v0/v1/v2, where v2 holds "true" and v3 holds "false" at that point.
+# Changing the value register to v3 stores "false" instead, so the app does
+# not force the Morpho EIS pipeline for every video. On the 2026-12-10
+# device log MorphoEISWrapper failed on every front-camera frame
+# (fillSensorData() no OIS data!, hme_dsp_process error) and video
+# recording failed/hung. Remove this when the EIS sensor-data feed works.
+EIS_PATCH_OFFSET = 5795366
+EIS_PATCH_ORIGINAL = bytes.fromhex("6e301a8c1002")
+EIS_PATCH_REPLACEMENT = bytes.fromhex("6e301a8c1003")
 PROFILES = {
     "Asteroids": (REPLACEMENT, FEATURE_REPLACEMENT, PATCHED_DEX_SHA256),
     "Frogger": (
         bytes.fromhex("1a07112e00000000"),
         bytes.fromhex("1a02112e00000000"),
-        "837be0d29bc1864aabdf5ca0228b206f6cecadaa82d9d6b9353750be4dbcce1d",
+        "6c757b44109d75c9dd6b2f7671f3c3634b6333014fbe8cfe853f45e1255a77a4",
     ),
 }
 # C5.0 omits the engine; its dehaze wrapper differs from our previous APK only by build ID.
@@ -53,12 +64,16 @@ def patch_dex(data, device="Asteroids"):
         return data
     if (digest != DEX_SHA256
             or data[PATCH_OFFSET:PATCH_OFFSET + 8] != ORIGINAL
-            or data[FEATURE_OFFSET:FEATURE_OFFSET + 8] != FEATURE_ORIGINAL):
+            or data[FEATURE_OFFSET:FEATURE_OFFSET + 8] != FEATURE_ORIGINAL
+            or (device == "Frogger"
+                and data[EIS_PATCH_OFFSET:EIS_PATCH_OFFSET + 6] != EIS_PATCH_ORIGINAL)):
         raise ValueError("NTCamera bytecode changed; refresh the device patch")
 
     patched = bytearray(restore_dex_version(data))
     patched[PATCH_OFFSET:PATCH_OFFSET + 8] = replacement
     patched[FEATURE_OFFSET:FEATURE_OFFSET + 8] = feature_replacement
+    if device == "Frogger":
+        patched[EIS_PATCH_OFFSET:EIS_PATCH_OFFSET + 6] = EIS_PATCH_REPLACEMENT
     patched[12:32] = hashlib.sha1(patched[32:]).digest()
     struct.pack_into("<I", patched, 8, zlib.adler32(patched[12:]) & 0xffffffff)
     if hashlib.sha256(patched).hexdigest() != expected_digest:
